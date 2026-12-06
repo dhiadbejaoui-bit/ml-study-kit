@@ -1,0 +1,8 @@
+generator/*.onnx
+generator/*.bin
+generator/audio/
+generator/fr/
+generator/clips/
+generator/out/
+__pycache__/
+*.tmp.*

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly tutor, plain words, a bit of meme energy in feedback only
+   IDEA: a lab notebook — each chapter is a plate: film first, then notes, then the test
+   PICTURE: the chapter video, large, at the top of each plate
+   COLOUR and TYPE: white paper, ink #10131a, carmine for wrong/accents, prussian for right/links; Literata
+   LAYOUT: chapter tabs row, video, notes column with key boxes, quiz cards */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mut:light-dark(#5b6170,#9aa1ad);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f6f7f9,#161a22);--red:light-dark(#c1121f,#ff5a66);--blue:light-dark(#0b4f8a,#6cb2ff);--okbg:light-dark(#e6f0fa,#13263a);--badbg:light-dark(#fbe9ea,#3a1519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em;font-weight:700}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{}).observe(document,{childList:true})</script>
+</head><body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(30px,4.5vw,46px)}
+header p{color:var(--mut);margin:0;max-width:60ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+.tabs a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tabs .sc{font-size:13px;color:var(--red)}
+.tabs a[aria-current=true] .sc{color:inherit;opacity:.8}
+</style>
+<header class="band"><div class="wrap">
+<h1>Machine Learning, the easy way</h1>
+<p>Five chapters. For each one: watch the video, read the short notes, then take the quiz. No stress, no cap.</p>
+</div></header>
+<nav class="tabs" id="tabs">
+<a href="#ch1" data-c="1">1 · Intro to ML <span class="sc"></span></a>
+<a href="#ch2" data-c="2">2 · k-NN <span class="sc"></span></a>
+<a href="#ch3" data-c="3">3 · SVM <span class="sc"></span></a>
+<a href="#ch4" data-c="4">4 · HOG &amp; LBP <span class="sc"></span></a>
+<a href="#ch5" data-c="5">5 · Trees &amp; Random Forest <span class="sc"></span></a>
+</nav>
+
+<style>
+.plate{display:none}.plate.on{display:block}
+.vid{background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9;margin:0 0 10px}
+.vid video{width:100%;height:100%;display:block}
+.cap{font-size:14px;color:var(--mut);margin:0 0 28px}
+.notes h2{font-size:clamp(28px,3.6vw,38px)}
+.notes h3{font-size:22px;margin-top:1.6em}
+.notes p,.notes li{max-width:68ch}
+.notes ul{padding-left:1.2em}.notes li{margin:.3em 0}
+.key{background:var(--card);border-left:4px solid var(--blue);padding:14px 18px;border-radius:6px;margin:18px 0;max-width:68ch}
+.key b{color:var(--blue)}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.vs div{background:var(--card);border-radius:8px;padding:14px 16px;font-size:16px}
+.vs strong{display:block;font-size:18px;margin-bottom:4px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--card);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+
+<main class="band"><div class="wrap">
+
+<!-- ============ CH1 ============ -->
+<section class="plate" id="p1">
+<div class="vid"><video controls preload="metadata" src="v/ch1.mp4"></video></div>
+<p class="cap">Video · Chapter 1 · English narration</p>
+<div class="notes">
+<h2>Intro to Machine Learning</h2>
+<p><b>Machine learning</b> = a computer learns from examples, then makes predictions on new cases. Like you studying old exams, then passing a new one.</p>
+<div class="key"><b>X</b> = inputs (the data we give) · <b>y</b> = the real answer · <b>ŷ</b> ("y-hat") = the model's guess. Goal: make ŷ close to y.</div>
+<h3>A dataset is a table</h3>
+<ul><li><b>Row</b> = one example (an <i>instance</i>), e.g. one patient.</li><li><b>Feature</b> = an input column, a clue (age, tumor size…).</li><li><b>Label</b> = the answer column we want to predict (benign / malignant).</li></ul>
+<h3>Three families of learning</h3>
+<div class="vs"><div><strong>Supervised</strong>We have the answers (labels). The model learns input → answer.</div><div><strong>Unsupervised</strong>No answers. The model finds groups by itself (clustering).</div><div><strong>Reinforcement</strong>An agent tries actions, gets a reward or a penalty, and learns.</div></div>
+<h3>Classification vs regression</h3>
+<ul><li><b>Classification</b> → predicts a category (spam / not spam). 2 classes = binary, more = multi-class.</li><li><b>Regression</b> → predicts a number (a house price, a temperature).</li><li><b>Threshold:</b> the model gives a score 0–1. Score ≥ 0.5 → positive class (1); below → negative class (0).</li><li><b>Decision boundary:</b> the line that splits the space into zones; the side a point falls on = its predicted class.</li></ul>
+<h3>Many classes with binary models</h3>
+<ul><li><b>One-vs-All:</b> one model per class ("my class vs the rest"). N classes → N models. Pick the highest score.</li><li><b>One-vs-One:</b> one model per pair of classes, then a vote. N(N−1)/2 models. 4 classes → 6 models.</li></ul>
+<h3>The process & the 3 sets</h3>
+<p>Problem → collect data → prepare → split → train → validate → test → use. Never judge a model only on the data it learned from.</p>
+<div class="vs"><div><strong>Train (~70%)</strong>The model studies here and learns its parameters.</div><div><strong>Validation (~15%)</strong>Mock exams: compare settings, pick hyperparameters.</div><div><strong>Test (~15%)</strong>The final exam, used once at the end.</div></div>
+<h3>Generalization</h3>
+<ul><li><b>Generalization</b> = doing well on new, never-seen data. That's the real goal.</li><li><b>Underfitting</b> = model too simple. High error on train AND test.</li><li><b>Overfitting</b> = model memorizes the train data (even noise). Tiny train error, big test error.</li><li>Best = the balance in the middle.</li></ul>
+</div>
+<div class="quiz" data-c="1"></div>
+</section>
+
+<!-- ============ CH2 ============ -->
+<section class="plate" id="p2">
+<div class="vid"><video controls preload="metadata" src="v/ch2.mp4"></video></div>
+<p class="cap">Video · Chapter 2 · English narration</p>
+<div class="notes">
+<h2>k-Nearest Neighbors (k-NN)</h2>
+<p>"Tell me who your neighbors are, and I'll tell you who you are." Points that are close usually have the same class.</p>
+<ul><li><b>Supervised</b>, for classification and regression.</li><li><b>Non-parametric:</b> no fixed model shape.</li><li><b>Instance-based:</b> keeps all training examples as references.</li><li><b>Lazy:</b> does nothing at training time; all the work happens at prediction.</li></ul>
+<h3>The algorithm in 5 steps</h3>
+<ol><li>Choose K.</li><li>Compute the distance from the new point to every point.</li><li>Keep the K closest.</li><li>Count the classes among them.</li><li>The majority class wins.</li></ol>
+<h3>Choosing K</h3>
+<ul><li><b>Small K</b> (like 1): very local, sensitive to noise → overfitting.</li><li><b>Big K</b>: smoother, but can miss real details → underfitting.</li><li>Changing K can change the answer (k=1 green, k=5 blue in the video).</li></ul>
+<h3>Distances</h3>
+<div class="key"><b>Euclidean</b> = straight line: √(Δx² + Δy²). A(1,1), B(5,4) → √(16+9) = <b>5</b>.<br><b>Manhattan</b> = walk on a grid: |Δx| + |Δy| = 4 + 3 = <b>7</b>.</div>
+<p>Others: Minkowski, Jaccard, Hamming. You can also weight neighbors: weight = 1 / distance, so closer neighbors count more.</p>
+<h3>Scaling is a must</h3>
+<p>Age (18–70) vs income (5,000–100,000): without scaling, income dominates every distance.</p>
+<ul><li><b>Min-Max</b> → values in [0, 1]. Sensitive to outliers.</li><li><b>Z-score (standardization)</b> → mean 0, standard deviation 1. Not bounded.</li></ul>
+<h3>Regression, pros & cons</h3>
+<ul><li>Regression: <b>average</b> of the neighbors' values (180, 190, 200 → 190).</li><li>Pros: simple, intuitive, good baseline.</li><li>Cons: slow prediction on big data, memory-hungry, needs scaling, hurt by useless features and high dimensions.</li><li>Speed-ups: KD-tree, Ball-tree, approximate NN. They speed up search, they don't fix bad features.</li></ul>
+</div>
+<div class="quiz" data-c="2"></div>
+</section>
+
+<!-- ============ CH3 ============ -->
+<section class="plate" id="p3">
+<div class="vid"><video controls preload="metadata" src="v/ch3.mp4"></video></div>
+<p class="cap">Video · Chapter 3 · English narration</p>
+<div class="notes">
+<h2>Support Vector Machine (SVM)</h2>
+<p>A supervised algorithm (classification + regression), strong when there are many features, even more features than examples.</p>
+<h3>The big idea: the widest street</h3>
+<ul><li><b>Hyperplane</b> = the line (or flat surface) that separates the classes.</li><li><b>Margin</b> = distance between the line and the closest points. SVM picks the line with the <b>biggest margin</b>.</li><li><b>Support vectors</b> = those closest points. They alone decide where the line goes.</li></ul>
+<h3>Hard vs soft margin</h3>
+<div class="vs"><div><strong>Hard margin</strong>Zero mistakes allowed. Only works if data is perfectly separable (rare).</div><div><strong>Soft margin</strong>Some points may be inside the margin or even on the wrong side.</div></div>
+<h3>The C parameter</h3>
+<div class="key"><b>Large C</b> → strict, few errors allowed, narrow margin, rigid model.<br><b>Small C</b> → tolerant, wide margin, smoother model.<br>Default C = 1. Noisy data → small C (0.01, 0.1). Clean data → bigger C (10, 100).</div>
+<h3>Non-linear data: kernels</h3>
+<p>If no straight line works (a circle inside another), a <b>kernel</b> projects the data into a higher dimension where a flat surface can separate it.</p>
+<ul><li><b>Linear:</b> data already separable by a line.</li><li><b>Polynomial (degree d):</b> curves, circles, parabolas.</li><li><b>RBF / Gaussian (γ):</b> very complex shapes (spirals, clusters).</li></ul>
+<h3>Gamma (γ)</h3>
+<ul><li><b>Small γ</b> (0.01): each point influences a large area → smooth boundary.</li><li><b>Large γ</b> (10): tiny influence zone → wiggly boundary, overfitting risk.</li><li><code>gamma='scale'</code> computes a good value automatically from the data.</li></ul>
+</div>
+<div class="quiz" data-c="3"></div>
+</section>
+
+<!-- ============ CH4 ============ -->
+<section class="plate" id="p4">
+<div class="vid"><video controls preload="metadata" src="v/ch4.mp4"></video></div>
+<p class="cap">Video · Chapter 4 · English narration</p>
+<div class="notes">
+<h2>Image descriptors: HOG &amp; LBP</h2>
+<h3>Why not raw pixels?</h3>
+<ul><li>Too many numbers: 100×100 = 10,000; 224×224×3 = 150,528 → slow, overfits.</li><li>Lighting changes every pixel value even if the object is the same.</li><li>A tiny shift gives a totally different vector.</li><li>Pixels don't describe structure (edges of eyes, shape of nose).</li></ul>
+<div class="key"><b>Descriptor</b> = turns an image into a smaller, meaningful feature vector. Image → descriptor → vector → classifier. Compact enough to learn, rich enough to separate classes.</div>
+<p>Families: shape (HOG, SIFT, ORB), texture (LBP, Gabor, Haralick), color histograms, frequency (FFT, wavelets), deep learning (CNN), and fusion (HOG + LBP + color).</p>
+<h3>HOG — Histogram of Oriented Gradients (shape)</h3>
+<p>A <b>gradient</b> = where brightness changes, and in which direction. It lives on edges. HOG asks: "in this small zone, which edge directions dominate?"</p>
+<ol><li>Compute the gradient (strength + direction) of each pixel.</li><li>Split the image into cells (e.g. 8×8 pixels).</li><li>In each cell, pixels vote for their direction → a histogram.</li><li>Group cells into blocks and normalize → robust to lighting.</li><li>Concatenate all histograms → the HOG vector.</li></ol>
+<p>Use the same preprocessing and HOG settings for train, validation and test.</p>
+<h3>LBP — Local Binary Pattern (texture)</h3>
+<p>Compare each neighbor with the center pixel: neighbor ≥ center → <b>1</b>, smaller → <b>0</b>.</p>
+<div class="key">Window 55 60 40 / 65 <b>50</b> 30 / 80 70 45 → bits 1 1 0 / 1 · 0 / 1 1 0.<br>Weights 1 2 4 / 128 · 8 / 64 32 16 → LBP = 1+2+32+64+128 = <b>227</b>.<br>227 is not a brightness: it's a texture code.</div>
+<ul><li>11111111 = flat zone · 11110000 = edge · 00011100 = line · 10101010 = irregular texture.</li><li>LBP(P,R): P = number of neighbors, R = radius. Classic: LBP(8,1).</li><li>Reading order and starting point must stay fixed, or the code changes.</li><li>Feature vector: split the LBP image into regions, count codes in each (histogram), join them: X = [H1, H2, …, Hn]. Normalize to compare images of different sizes.</li></ul>
+</div>
+<div class="quiz" data-c="4"></div>
+</section>
+
+<!-- ============ CH5 ============ -->
+<section class="plate" id="p5">
+<div class="vid"><video controls preload="metadata" src="v/ch5.mp4"></video></div>
+<p class="cap">Video · Chapter 5 · English narration</p>
+<div class="notes">
+<h2>Decision trees, ensembles &amp; Random Forest</h2>
+<h3>Decision tree</h3>
+<p>A chain of simple questions. Each path root → leaf = one IF … THEN rule, easy to explain.</p>
+<ul><li><b>Root</b> = first question, holds all the data. <b>Internal node</b> = a test. <b>Branch</b> = an answer. <b>Leaf</b> = final class or value. <b>Depth</b> = longest path.</li><li>Regression leaf = the average of its values.</li></ul>
+<h3>Purity, Gini, entropy, gain</h3>
+<div class="key"><b>Pure node</b> = one class only (8/0 or 0/8). <b>Gini</b> = "how mixed?" <b>Entropy</b> = "how hard to guess?" Both are 0 when pure, max at 50/50.<br><b>Information gain</b> = how much a question reduces the mixing. Bigger = better question.</div>
+<p><b>CART</b> tries every question, keeps the one with the best gain, repeats on each child. It's <b>greedy</b>: best choice now ≠ best tree overall. Example: "suspicious link?" gain 0.213 beats "unknown sender?" gain 0.</p>
+<h3>Hyperparameters (stop overfitting)</h3>
+<ul><li><code>max_depth</code> max levels · <code>min_samples_split</code> min examples to split · <code>min_samples_leaf</code> min per leaf · <code>max_leaf_nodes</code> max leaves · <code>criterion</code> gini/entropy.</li><li>Stronger limits → simpler tree (underfit risk). Weaker → complex tree (overfit risk).</li><li>Single tree: easy, fast, no scaling needed — but <b>unstable</b> (small data change → very different tree).</li></ul>
+<h3>Ensemble learning</h3>
+<div class="vs"><div><strong>Bagging</strong>Models in parallel on random samples, then vote/average. Reduces variance. e.g. Random Forest.</div><div><strong>Boosting</strong>Models in sequence, each fixes the last one's errors. e.g. AdaBoost, XGBoost.</div><div><strong>Stacking</strong>A meta-model learns how to combine different models (SVM, RF, k-NN).</div></div>
+<ul><li>Classification → vote (2 spam vs 1 → spam). Regression → average (120,135,150 → 135).</li><li><b>Bootstrap</b> = draw N times <b>with replacement</b>: [A,B,C,D,E] → [A,B,B,D,E].</li><li>≈63.2% of examples get picked, ≈36.8% never → those are <b>Out-of-Bag (OOB)</b>, a free test set.</li></ul>
+<h3>Random Forest</h3>
+<ul><li>Many trees, each on its own bootstrap sample.</li><li>At <b>each split</b>, only a random subset of features is tried (<code>max_features</code>) → trees less similar.</li><li>scikit-learn averages the trees' probabilities (can differ from a simple vote). Regression: average of values.</li><li><code>n_estimators</code>↑ more stable but slower · <code>max_depth</code>↑ overfit risk · <code>max_features</code>↓ less correlated trees · <code>class_weight</code> for unbalanced classes.</li></ul>
+</div>
+<div class="quiz" data-c="5"></div>
+</section>
+
+</div></main>
+
+<style>
+.quiz{margin-top:40px;border-top:2px solid var(--ink);padding-top:24px}
+.quiz h2{font-size:clamp(26px,3.4vw,34px)}
+.qmeta{color:var(--mut);margin:0 0 18px}
+.q{border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 14px}
+.q p{margin:0 0 12px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-height:44px;cursor:pointer;font-size:16px}
+.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt.ok{background:var(--okbg);border-color:var(--blue)}.opt.bad{background:var(--badbg);border-color:var(--red)}
+.opt[disabled]{cursor:default}
+.fb{margin:12px 0 0;font-size:16px}.fb b.y{color:var(--blue)}.fb b.n{color:var(--red)}
+.res{background:var(--card);border-radius:10px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.res strong{font-size:22px}
+.again{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+</style>
+
+<script>
+{
+const Q={
+1:[
+["What is machine learning, in simple words?",["A computer that follows only hand-written rules","A computer that learns from examples to predict new cases","A database that stores images","A faster processor"],1,"ML = learn from examples, then predict on new data."],
+["In a dataset table, what is a 'feature'?",["One row (one example)","The answer we want to predict","An input column, a clue like age","The model's error"],2,"Features are input columns. A row is an instance, the answer column is the label."],
+["What does ŷ (y-hat) mean?",["The real answer","The model's prediction","The input data","The threshold"],1,"y is the real answer, ŷ is the model's guess. We want ŷ close to y."],
+["You have 10,000 patients with NO labels and want to discover profiles. Which type?",["Supervised","Unsupervised","Reinforcement","Regression"],1,"No labels + discover groups = unsupervised (clustering)."],
+["Predicting the exact price of a house is…",["Binary classification","Multi-class classification","Regression","Clustering"],2,"A number as output = regression."],
+["With a threshold of 0.5, a score of 0.78 gives…",["Negative class (0)","Positive class (1)","No decision","Both classes"],1,"0.78 ≥ 0.5 → positive class."],
+["One-vs-One with 4 classes needs how many models?",["4","8","6","12"],2,"N(N−1)/2 = 4×3/2 = 6."],
+["Train score 99.8%, test score 71%. This is…",["Underfitting","Overfitting","A perfect model","Clustering"],1,"Great on seen data, bad on new data = memorizing = overfitting."],
+["Which set is used ONLY at the very end, like a final exam?",["Training set","Validation set","Test set","All of them"],2,"Test = final exam. Validation = mock exams for choosing settings."]],
+2:[
+["k-NN is called 'lazy' because…",["It is slow to code","It doesn't build a model during training, it just stores data","It uses few features","It never makes predictions"],1,"Lazy learning: all the work happens at prediction time."],
+["What is the LAST step of k-NN classification?",["Choose K","Compute distances","Assign the majority class among the K neighbors","Normalize the data"],2,"Choose K → distances → K closest → count → majority wins."],
+["Euclidean distance between A(1,1) and B(5,4)?",["7","5","25","3"],1,"√(4² + 3²) = √25 = 5."],
+["Manhattan distance between A(1,1) and B(5,4)?",["7","5","12","1"],0,"|4| + |3| = 7."],
+["A very small K (like K=1) tends to…",["Underfit","Be sensitive to noise and overfit","Ignore all neighbors","Need no distance"],1,"K=1 follows every noisy point → overfitting."],
+["Why must we scale features before k-NN?",["To make training faster","Because a big-range feature (income) would dominate the distance","Because k-NN needs labels","It is not needed"],1,"k-NN relies on distances, so the scale of each feature matters a lot."],
+["Z-score standardization gives…",["Values between 0 and 1","Mean 0 and standard deviation 1","Only integers","Mean 1 and std 0"],1,"Min-Max → [0,1]. Z-score → mean 0, std 1."],
+["k-NN regression: neighbors are 180, 190, 200. Prediction?",["180","200","190","570"],2,"Regression = average of neighbors' values."],
+["Main cost problem of k-NN on a big dataset?",["Training is very slow","Prediction is slow (distances to many points)","It can't store data","It needs a GPU"],1,"Training = just storing. Prediction = computing lots of distances."]],
+3:[
+["What does SVM try to maximize?",["The number of features","The margin between the classes","The training error","The number of support vectors"],1,"SVM picks the separating line with the widest margin."],
+["What are support vectors?",["All training points","The points farthest from the line","The points closest to the line that define it","The wrong predictions"],2,"The closest points touch the margin and fix the line's position."],
+["A hard margin SVM…",["Allows some errors","Allows no errors at all","Only works with images","Uses gamma"],1,"Hard margin = zero mistakes, works only on perfectly separable data."],
+["A LARGE C value makes the model…",["More tolerant with a wide margin","Strict, with a narrow margin","Ignore all points","Use a polynomial kernel"],1,"Large C punishes errors strongly → narrow margin, rigid model."],
+["Your data is very noisy. Which C is a better start?",["C = 100","C = 0.1","C = 10","C = 1000"],1,"Noisy data → small C to avoid overfitting."],
+["What does a kernel do?",["Deletes outliers","Projects data into a higher dimension where it becomes separable","Normalizes features","Splits train and test"],1,"The kernel trick lifts the data so a flat surface can separate it."],
+["Which kernel for very complex shapes like spirals?",["Linear","RBF (Gaussian)","None","Manhattan"],1,"RBF handles complex non-linear shapes."],
+["A LARGE gamma (γ = 10) gives…",["A smooth boundary","A wiggly boundary with overfitting risk","No boundary","A linear kernel"],1,"Large γ = tiny influence per point → very flexible → overfitting risk."]],
+4:[
+["Why not feed raw pixels directly to a classifier?",["Pixels are always zero","Too many values, sensitive to light and small shifts","Classifiers can't read numbers","Images have no pixels"],1,"Raw pixels are huge, change with lighting and shifts, and don't describe structure."],
+["How many values in a 224×224 RGB image?",["50,176","10,000","150,528","224"],2,"224 × 224 × 3 = 150,528."],
+["HOG mainly describes…",["Color","Shape / edge directions","Sound","Texture codes only"],1,"HOG = histogram of gradient directions → local shape."],
+["In HOG, why normalize over blocks?",["To add colors","To be robust to lighting and contrast changes","To make the image bigger","To remove edges"],1,"Block normalization makes HOG robust to light/contrast."],
+["In LBP, a neighbor ≥ the center pixel becomes…",["0","1","255","The center value"],1,"≥ center → 1, smaller → 0."],
+["Bits weighted with 1,2,32,64,128 give an LBP code of…",["127","227","255","50"],1,"1 + 2 + 32 + 64 + 128 = 227."],
+["The LBP code 11111111 means…",["An edge","A uniform / flat zone","An irregular texture","A line"],1,"All neighbors ≥ center → flat zone."],
+["In LBP(8,1), what are 8 and 1?",["8 regions, 1 histogram","8 neighbors, radius 1","8 bits, 1 class","8 pixels wide, 1 tall"],1,"P = number of neighbors, R = radius."],
+["How does LBP build the final feature vector?",["Average of all pixels","Histograms of codes per region, joined together","The single code of the center pixel","Raw pixel list"],1,"Count codes per region (histogram), then concatenate: X = [H1, …, Hn]."]],
+5:[
+["In a decision tree, a leaf…",["Asks a question","Gives the final class or value","Holds all the data","Is the first node"],1,"Leaves give the answer. The root holds all the data and the first question."],
+["A node with 0 successes and 8 failures is…",["Very mixed","Pure","Half pure","Impossible"],1,"Pure = only one class, whichever it is."],
+["Gini is highest when the node is…",["Pure","A 50/50 mix","Empty","A leaf"],1,"Max mixing (50/50) = max Gini."],
+["Why is CART called 'greedy'?",["It uses lots of memory","It picks the best split now, without checking the whole tree","It never stops","It uses many trees"],1,"Best local choice ≠ guaranteed best tree overall."],
+["A very deep tree (max_depth = 6+) risks…",["Underfitting","Overfitting","Being too simple","Needing scaling"],1,"Deep tree memorizes details and noise → overfitting."],
+["Boosting means…",["Models in parallel on random samples","Models in sequence, each fixing previous errors","A meta-model on top of others","One single tree"],1,"Bagging = parallel, Boosting = sequential, Stacking = meta-model."],
+["Bootstrap sampling is drawing…",["Without replacement","With replacement","Only the test set","Only features"],1,"With replacement → some examples repeat, some are missing."],
+["About what % of examples are Out-of-Bag for one tree?",["63.2%","36.8%","50%","0%"],1,"≈63.2% picked, ≈36.8% never picked = OOB."],
+["In a Random Forest, the random feature subset is drawn…",["Once for the whole forest","Once per tree","At each split (node)","Never"],2,"max_features: a new random subset at every split."],
+["3 trees predict 210k, 225k, 215k. Random Forest regression gives…",["225k","210k","≈216.7k","650k"],2,"Average: (210+225+215)/3 ≈ 216.7k."]]
+};
+const YES=["W answer 🔥","you ate that 💅","big brain moment fr","sheesh, correct ✅","certified genius 🧠"];
+const NO=["nah you're cooked 🙏🥀","bro what was that 💀","L answer, but you got this","not the vibe 😭","tf was that, read it again 🥀"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const best={};try{Object.assign(best,JSON.parse(localStorage.getItem("mlq")||"{}"))}catch(e){}
+function badge(){document.querySelectorAll("#tabs a").forEach(a=>{const b=best[a.dataset.c];a.querySelector(".sc").textContent=b!=null?b+"/"+Q[a.dataset.c].length:""})}
+function build(el){
+  const c=el.dataset.c;let score=0,done=0;
+  const qs=Q[c].map(q=>{const o=q[1].map((t,j)=>[t,j]);for(let i=o.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[o[i],o[k]]=[o[k],o[i]]}return [q[0],o.map(x=>x[0]),o.findIndex(x=>x[1]===q[2]),q[3]]});
+  el.innerHTML=`<h2>Quiz time</h2><p class="qmeta">${qs.length} questions · tap an answer to check it</p>`+
+   qs.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`).join("")+
+   `<div class="res" hidden><strong></strong><button class="again">Try again</button></div>`;
+  el.querySelectorAll(".q").forEach(qd=>{
+    const q=qs[qd.dataset.i];
+    qd.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      const j=+b.dataset.j,ok=j===q[2];
+      qd.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.j===q[2])x.classList.add("ok")});
+      if(!ok)b.classList.add("bad");
+      qd.querySelector(".fb").innerHTML=`<b class="${ok?"y":"n"}">${esc(ok?pick(YES):pick(NO))}</b> ${esc(q[3])}`;
+      score+=ok?1:0;done++;
+      if(done===qs.length){
+        const r=el.querySelector(".res");r.hidden=false;
+        const pct=score/qs.length;
+        r.querySelector("strong").textContent=`Score: ${score}/${qs.length} — `+(pct===1?"perfect, you're HIM 👑":pct>=.7?"solid, lowkey a pro 😎":pct>=.5?"mid… rewatch the video 🫠":"you're cooked fr 🥀 rewatch + retry");
+        if(best[c]==null||score>best[c]){best[c]=score;try{localStorage.setItem("mlq",JSON.stringify(best))}catch(e){}badge()}
+      }
+    }));
+  });
+  el.querySelector(".again").addEventListener("click",()=>{build(el);el.scrollIntoView({behavior:"smooth"})});
+}
+document.querySelectorAll(".quiz").forEach(build);
+function show(){
+  const m=/^#ch([1-5])$/.exec(location.hash),c=m?m[1]:"1";
+  document.querySelectorAll(".plate").forEach(p=>p.classList.toggle("on",p.id==="p"+c));
+  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.c===c?"true":"false"));
+  document.querySelectorAll("video").forEach(v=>{if(!v.closest(".on"))v.pause()});
+}
+addEventListener("hashchange",()=>{show();window.scrollTo(0,0)});show();badge();
+}
+</script>
+</body></html>
